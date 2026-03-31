@@ -169,8 +169,8 @@ static void do_syscall(Z80EX_CONTEXT *c, uint8_t cmd)
             }
         } else if (h < MAX_DEVS && dev_table[h]) {
             n = fread(&mem[de], 1, bc, dev_table[h]);
-            if (n == 0 && feof(dev_table[h]))
-                pending_result = ERR_NO_MORE_ENTRIES;
+            /* Real Zeal OS returns A=ERR_SUCCESS, BC=0 at EOF for file reads.
+             * ERR_NO_MORE_ENTRIES is only correct for READDIR, not READ. */
         } else {
             pending_result = ERR_INVALID_FILEDEV;
         }
