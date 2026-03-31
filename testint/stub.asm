@@ -1,3 +1,7 @@
+; SPDX-FileCopyrightText: 2026 Zeal 8-bit Computer <contact@zeal8bit.com>
+;
+; SPDX-License-Identifier: Apache-2.0
+
 ; stub.asm - Zeal 8-bit OS emulation stub for zealwrap
 ;
 ; Assembled with z80asm, loaded at 0x0000 by zealwrap before the main binary.

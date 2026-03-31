@@ -1,4 +1,7 @@
 /*
+ * SPDX-FileCopyrightText: 2026 hardhat (dmwick@yahoo.com)
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
  * zealwrap.c - Z80 emulation wrapper for Zeal 8-bit OS binaries
  *
  * Loads stub.bin at 0x0000 and a Zeal binary at 0x4000, emulates a Z80 CPU

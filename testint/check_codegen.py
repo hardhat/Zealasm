@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Zeal 8-bit Computer <contact@zeal8bit.com>
+# SPDX-License-Identifier: Apache-2.0
+
 """
 check_codegen.py - Code generation regression tests for Zealasm.
 
