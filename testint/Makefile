@@ -109,10 +109,29 @@ suite: zealwrap stub.bin $(TEST_ASM)
 	printf '\n%d/%d tests passed' $$passed $$total; \
 	if [ $$failed -gt 0 ]; then printf ' (%d FAILED)' $$failed; exit 1; fi; \
 	printf '\n'
+	@$(MAKE) codegen
 
 FORCE:
 
 # ---------------------------------------------------------------------------
+# Code-generation tests (compile → disassemble → compare .expected)
+# ---------------------------------------------------------------------------
+CODEGEN_SCRIPT := check_codegen.py
+CODEGEN_DIR    := codegen
+
+# Run all codegen/*.asm tests (compare against *.expected)
+.PHONY: codegen
+codegen: zealwrap stub.bin $(TEST_ASM)
+	python3 $(CODEGEN_SCRIPT) suite
+
+# (Re-)generate the *.expected baseline files from current zealasm output
+.PHONY: codegen-generate
+codegen-generate: zealwrap stub.bin $(TEST_ASM)
+	python3 $(CODEGEN_SCRIPT) generate $(CODEGEN_DIR)/*.asm
+
+# ---------------------------------------------------------------------------
 clean:
 	rm -f zealwrap stub.bin
+	rm -rf out
 	find $(TESTS_DIR) -name 'actual.txt' -o -name 'out.bin' 2>/dev/null | xargs rm -f || true
+	find $(CODEGEN_DIR) -name '*.expected' 2>/dev/null | xargs rm -f || true
