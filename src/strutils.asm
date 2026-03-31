@@ -427,6 +427,8 @@ _strtolower_end:
     PUBLIC parse_int
 parse_int:
     ld a, (hl)
+    cp 0x27 ; Single quote for character literal like 'x'
+    jr z, _parse_char_int
     cp '$'
     jr z, _parse_hex_prefix
     cp '0'
@@ -437,6 +439,28 @@ parse_int:
     jr z, _parse_hex_prefix
     dec hl
     jr parse_dec
+
+_parse_char_int:
+    push bc
+    inc hl
+    ld a, (hl)
+    or a
+    jr z, _parse_char_int_error
+    ld b,a
+    inc hl
+    ld a, (hl)
+    cp 0x27 ; Closing quote
+    jr nz, _parse_char_int_error
+    ld h, 0
+    ld l, b
+    xor a ; Success
+    pop bc
+    ret
+
+_parse_char_int_error:
+    pop bc
+    ld a, 2 ; Invalid character literal
+    ret
 
     PUBLIC parse_hex
 _parse_hex_prefix:
