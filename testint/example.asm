@@ -13,6 +13,8 @@ start:
 
 	LD A,'x' ; test character literal parsing in parse_int
 	CALL put_char
+	LD A,'\n'
+	CALL put_char
 	CALL puts ; print the message for the test
 	.dm "Hello, Zeal OS!\n" ; inline string for puts
 	.db 0

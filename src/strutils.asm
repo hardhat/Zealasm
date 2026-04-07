@@ -428,7 +428,7 @@ _strtolower_end:
 parse_int:
     ld a, (hl)
     cp 0x27 ; Single quote for character literal like 'x'
-    jr z, _parse_char_int
+    jp z, _parse_char_int
     cp '$'
     jr z, _parse_hex_prefix
     cp '0'
@@ -440,27 +440,6 @@ parse_int:
     dec hl
     jr parse_dec
 
-_parse_char_int:
-    push bc
-    inc hl
-    ld a, (hl)
-    or a
-    jr z, _parse_char_int_error
-    ld b,a
-    inc hl
-    ld a, (hl)
-    cp 0x27 ; Closing quote
-    jr nz, _parse_char_int_error
-    ld h, 0
-    ld l, b
-    xor a ; Success
-    pop bc
-    ret
-
-_parse_char_int_error:
-    pop bc
-    ld a, 2 ; Invalid character literal
-    ret
 
     PUBLIC parse_hex
 _parse_hex_prefix:
@@ -595,6 +574,73 @@ _parse_not_hex_digit:
     scf
     ret
 
+    PUBLIC _parse_char_int
+_parse_char_int:
+    push bc
+    inc hl
+    ld a, (hl)
+    or a
+    jr z, _parse_char_literal_error
+    cp 0x5c ; Backslash character for escaped character literal like '\n'
+    call z, _parse_char_literal_esc
+    ld b,a
+    inc hl
+    ld a, (hl)
+    cp 0x27 ; Closing quote
+    jr nz, _parse_char_literal_error
+    ld h, 0
+    ld l, b
+    pop bc
+    ld a, 0 ; Success
+    ret
+
+_parse_char_literal_error:
+    pop bc
+    ld a, 1 ; Invalid character literal
+    ret
+
+_parse_char_literal_esc:
+    ; Returns HL past the escape character, and A contains the escaped character
+    ; Destroys BC
+    ; Check the character following the '\'
+    inc hl
+    ld a, (hl)
+    cp 0x5c
+    ret z
+    cp '"'
+    ret z
+    cp 0x27  ; Single quote
+    ret z
+    ; Translate the escape character into the corresponding value
+    cp '0'
+    ld b, 0
+    jr z, _parse_char_literal_esc_copy_b
+    cp 'a'
+    ld b, 7
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 'b'
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 't'
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 'n'
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 'v'
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 'f'
+    jr z, _parse_char_literal_esc_copy_b
+    inc b
+    cp 'r'
+    jr z, _parse_char_literal_esc_copy_b
+    ; Not an escape character, return an error.
+    jr _parse_char_literal_error
+_parse_char_literal_esc_copy_b:
+    ld a, b
+    ret
 
     ; Parse the parameter for as a string which is surrounded with ""
     ; Parameters:
